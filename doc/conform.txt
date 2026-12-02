@@ -617,6 +617,7 @@ FORMATTERS                                                    *conform-formatter
 `ziggy_schema` - A data serialization language for expressing clear API
                messages, config files, etc.
 `zprint` - Formatter for Clojure and EDN.
+`zsort` - Sort and group @import declarations in Zig source.
 
 ================================================================================
 vim:tw=80:ts=2:ft=help:norl:syntax=help:

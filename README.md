@@ -442,6 +442,7 @@ You can view this list in vim with `:help conform-formatters`
 - [ziggy](https://github.com/kristoff-it/ziggy) - A data serialization language for expressing clear API messages, config files, etc.
 - [ziggy_schema](https://github.com/kristoff-it/ziggy) - A data serialization language for expressing clear API messages, config files, etc.
 - [zprint](https://github.com/kkinnear/zprint) - Formatter for Clojure and EDN.
+- [zsort](https://github.com/mstdokumaci/zsort) - Sort and group @import declarations in Zig source.
 <!-- /FORMATTERS -->
 
 </details>
