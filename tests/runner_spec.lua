@@ -152,7 +152,7 @@ describe("runner", function()
     )
 
     it("sets temp file when the filename contains a percent sign", function()
-      vim.api.nvim_buf_set_name(0, "/tmp/dir%20name/my%20notes.md")
+      vim.api.nvim_buf_set_name(0, "/tmp/dir%20name/my%20note.md")
       conform.formatters.test = {
         meta = { url = "", description = "" },
         command = "echo",
@@ -161,7 +161,7 @@ describe("runner", function()
       local config = assert(conform.get_formatter_config("test"))
       local ctx = runner.build_context(0, config)
       assert.equal("/tmp/dir%20name", ctx.dirname)
-      assert.truthy(ctx.filename:match("^/tmp/dir%%20name/%.conform%.%d+%.my%%20notes%.md$"))
+      assert.truthy(ctx.filename:match("^/tmp/dir%%20name/%.conform%.%d+%.my%%20note%.md$"))
     end)
   end)
 
