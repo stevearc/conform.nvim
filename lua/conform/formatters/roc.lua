@@ -5,6 +5,6 @@ return {
     description = "A fast, friendly, functional language.",
   },
   command = "roc",
-  args = { "format", "--stdin", "--stdout" },
+  args = { "fmt", "--stdin" },
   stdin = true,
 }
