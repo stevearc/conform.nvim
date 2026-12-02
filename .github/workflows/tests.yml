@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - stevearc-*
   pull_request:
     branches:
       - master
@@ -51,6 +52,7 @@ jobs:
       matrix:
         include:
           - nvim_tag: v0.12.2
+          - nvim_tag: v0.12.6
 
     name: Run tests
     runs-on: self-hosted-ubuntu

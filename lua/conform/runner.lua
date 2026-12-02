@@ -162,6 +162,16 @@ local function create_text_edit(
     table.insert(replacement, "")
   end
   local new_text = table.concat(replacement, line_ending)
+  -- When appending lines past the end of the file, anchor the edit to the end of the last line
+  -- instead. In v0.12.6 Neovim's apply_text_edits strip a trailing empty line after edits
+  -- that start past the end of the buffer, which would drop any blank lines we're appending.
+  if is_insert and start_line >= #original_lines and #original_lines > 0 then
+    start_line = #original_lines - 1
+    end_line = start_line
+    start_char = original_lines[#original_lines]:len()
+    end_char = start_char
+    new_text = line_ending .. new_text
+  end
 
   return {
     newText = new_text,
