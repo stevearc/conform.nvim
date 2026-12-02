@@ -685,6 +685,7 @@ require("conform").formatters.my_formatter = {
 - [injected](doc/formatter_options.md#injected)
 - [prettier](doc/formatter_options.md#prettier)
 - [rustfmt](doc/formatter_options.md#rustfmt)
+- [sqlfluff](doc/formatter_options.md#sqlfluff)
 - [yew-fmt](doc/formatter_options.md#yew-fmt)
 
 <!-- /FORMATTER_OPTIONS -->

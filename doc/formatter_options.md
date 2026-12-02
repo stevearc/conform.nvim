@@ -110,7 +110,7 @@ options = {
   -- Fallback dialect when no SQLFluff configuration file is found.
   -- Supported dialects: https://docs.sqlfluff.com/en/stable/reference/dialects/
   dialect = "",
-},
+}
 ```
 
 ## yew-fmt
