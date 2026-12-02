@@ -405,7 +405,8 @@ FORMATTERS                                                    *conform-formatter
 `inko` - A language for building concurrent software with confidence
 `isort` - Python utility / library to sort imports alphabetically and
         automatically separate them into sections and by type.
-`jack-format` - An opinionated code formatter for the Jack programming language (Nand2Tetris).
+`jack-format` - An opinionated code formatter for the Jack programming language
+              (Nand2Tetris).
 `janet-format` - A formatter for Janet code.
 `joker` - Small Clojure interpreter, linter and formatter.
 `jq` - Command-line JSON processor.
@@ -603,7 +604,7 @@ FORMATTERS                                                    *conform-formatter
           lint them.
 `xmlstarlet` - XMLStarlet is a command-line XML toolkit that can be used to
              format XML files.
-`xq` - Command-line XML and HTML beautifier and content extractor
+`xq` - Command-line XML and HTML beautifier and content extractor.
 `yamlfix` - A configurable YAML formatter that keeps comments.
 `yamlfmt` - yamlfmt is an extensible command line tool or library to format yaml
           files.
