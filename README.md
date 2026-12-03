@@ -122,6 +122,20 @@ git clone --depth=1 https://github.com/stevearc/conform.nvim.git \
 
 </details>
 
+<details>
+  <summary>vim.pack</summary>
+
+```lua
+-- master
+vim.pack.add({ src = "stevearc/conform.nvim" })
+
+-- version
+vim.pack.add({ src = "stevearc/conform.nvim", version = vim.version.range("9.*")})
+
+```
+
+</details>
+
 ## Setup
 
 At a minimum, you will need to set up some formatters by filetype
