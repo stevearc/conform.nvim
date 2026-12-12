@@ -48,6 +48,7 @@ local function include_language_tree(root_lang, lang)
 end
 
 ---@class (exact) conform.Injected.Surrounding
+---@field first_line_indent string?
 ---@field indent string?
 ---@field postfix string?
 
@@ -88,6 +89,20 @@ local function restore_surrounding(lines, surrounding)
     for i, line in ipairs(lines) do
       if line ~= "" then
         lines[i] = indent .. line
+      end
+    end
+  end
+
+  -- When the region starts mid-line after semantic text (e.g. an SQL string inside a
+  -- query!() call), the first line's indentation is not part of the region, so it is
+  -- not captured by `indent` above. Lines after the first still need that indentation
+  -- if the formatter expands the region onto multiple lines. The first line already
+  -- receives its full prefix (including indentation) when the replacement is applied.
+  local first_line_indent = surrounding.first_line_indent
+  if first_line_indent and first_line_indent ~= "" then
+    for i = 2, #lines do
+      if lines[i] ~= "" then
+        lines[i] = first_line_indent .. lines[i]
       end
     end
   end
@@ -351,6 +366,7 @@ return {
         last_start_lnum = start_lnum
         local input_lines = util.tbl_slice(lines, start_lnum, end_lnum)
         input_lines[#input_lines] = input_lines[#input_lines]:sub(1, end_col)
+        local first_line_indent = nil
         if start_col > 0 then
           local prefix = input_lines[1]:sub(0, start_col)
           if prefix:match(prefix_pattern(buf_lang)) == prefix then
@@ -360,6 +376,7 @@ return {
             -- consider it as part of the indentation for the entire block.
             region[3] = 0
           else
+            first_line_indent = input_lines[1]:match(prefix_pattern(buf_lang))
             input_lines[1] = input_lines[1]:sub(start_col + 1)
           end
         end
@@ -386,6 +403,7 @@ return {
         log.debug("Injected format %s:%d:%d: %s", lang, start_lnum, end_lnum, formatter_names)
         log.trace("Injected format lines %s", input_lines)
         local surrounding = remove_surrounding(input_lines, buf_lang)
+        surrounding.first_line_indent = first_line_indent
         -- Create a temporary buffer. This is only needed because some formatters rely on the file
         -- extension to determine a run mode (see https://github.com/stevearc/conform.nvim/issues/194)
         -- This is using lang_to_ext to map the language name to the file extension, and falls back
