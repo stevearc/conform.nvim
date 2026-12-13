@@ -86,4 +86,48 @@ describe("injected formatter", function()
       assert.are.same(expected_lines, new_lines)
     end)
   end
+
+  it("preserves first-line indentation when injected output gains lines", function()
+    -- A formatter that expands one line into several (like sqlfluff reformatting a
+    -- one-line SQL string that starts mid-line; see issue #604)
+    conform.formatters.test_split = {
+      format = function(self, ctx, lines, callback)
+        local out = {}
+        for _, line in ipairs(lines) do
+          for word in line:gmatch("%S+") do
+            table.insert(out, word)
+          end
+        end
+        callback(nil, out)
+      end,
+    }
+    conform.formatters_by_ft = { typescript = { "injected" }, html = { "test_split" } }
+    local bufnr = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_lines(bufnr, 0, -1, true, {
+      "function foo() {",
+      "  el.innerHTML = `<div> hello </div>`;",
+      "}",
+    })
+    vim.bo[bufnr].filetype = "typescript"
+    local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, true)
+    local config = assert(conform.get_formatter_config("injected", bufnr))
+    local ctx = runner.build_context(bufnr, config)
+    local err, new_lines, done
+    injected.format(injected, ctx, lines, function(e, formatted)
+      done = true
+      err = e
+      new_lines = formatted
+    end)
+    vim.wait(1000, function()
+      return done
+    end)
+    assert(err == nil, err)
+    assert.are.same({
+      "function foo() {",
+      "  el.innerHTML = `<div>",
+      "  hello",
+      "  </div>`;",
+      "}",
+    }, new_lines)
+  end)
 end)
