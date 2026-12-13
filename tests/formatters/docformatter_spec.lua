@@ -1,0 +1,21 @@
+require("plenary.async").tests.add_to_env()
+
+local conform = require("conform")
+local runner = require("conform.runner")
+local test_util = require("tests.test_util")
+
+describe("formatters/docformatter", function()
+  after_each(function()
+    test_util.reset_editor()
+  end)
+
+  it("uses a temp file name that is not hidden", function()
+    vim.api.nvim_buf_set_name(0, "/tmp/project/module.py")
+    local config = assert(conform.get_formatter_config("docformatter"))
+    local ctx = runner.build_context(0, config)
+    local basename = vim.fs.basename(ctx.filename)
+    assert.equal(vim.fs.dirname(vim.api.nvim_buf_get_name(0)), vim.fs.dirname(ctx.filename))
+    assert.falsy(vim.startswith(basename, "."))
+    assert.truthy(basename:match("^conform%.%d+%.module%.py$"))
+  end)
+end)

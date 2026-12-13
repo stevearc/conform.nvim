@@ -7,5 +7,7 @@ return {
   command = "docformatter",
   args = { "--in-place", "$FILENAME" },
   stdin = false,
+  -- docformatter skips hidden files, so the default ".conform.*" temp file is never formatted
+  tmpfile_format = "conform.$RANDOM.$FILENAME",
   exit_codes = { 0, 3 },
 }
