@@ -7,5 +7,7 @@ return {
   command = "docformatter",
   args = { "--in-place", "$FILENAME" },
   stdin = false,
+  -- docformatter ignores hidden files, so we have to override the default here
+  tmpfile_format = "conform.$RANDOM.$FILENAME",
   exit_codes = { 0, 3 },
 }
