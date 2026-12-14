@@ -58,16 +58,21 @@ M.root_file = function(files)
 end
 
 ---@param bufnr integer
----@param range conform.Range
+---@param range conform.Range The end column is inclusive, as in vim.lsp.buf.format()
 ---@return integer start_offset
----@return integer end_offset
+---@return integer end_offset Exclusive byte offset
 M.get_offsets_from_range = function(bufnr, range)
   local row = range.start[1] - 1
   local end_row = range["end"][1] - 1
   local col = range.start[2]
   local end_col = range["end"][2]
   local start_offset = vim.api.nvim_buf_get_offset(bufnr, row) + col
-  local end_offset = vim.api.nvim_buf_get_offset(bufnr, end_row) + end_col
+  -- The range end column points at the last selected byte, but formatters treat the end offset as
+  -- exclusive (stylua --range-end, prettier --range-end, clang-format --length). Add 1 so that the
+  -- last selected byte is included. formatexpr() passes the line length as the end column, so cap
+  -- the offset at the end of the line's text to keep the next line out of the range.
+  local end_line = vim.api.nvim_buf_get_lines(bufnr, end_row, end_row + 1, true)[1]
+  local end_offset = vim.api.nvim_buf_get_offset(bufnr, end_row) + math.min(end_col + 1, #end_line)
   return start_offset, end_offset
 end
 
