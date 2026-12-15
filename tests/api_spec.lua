@@ -1,6 +1,7 @@
 require("plenary.async").tests.add_to_env()
 local conform = require("conform")
 local test_util = require("tests.test_util")
+local util = require("conform.util")
 
 describe("api", function()
   after_each(function()
@@ -71,5 +72,42 @@ describe("api", function()
     end, formatters)
     table.sort(formatter_names)
     assert.are.same({ "lua-format", "stylua", "trim_whitespace" }, formatter_names)
+  end)
+
+  describe("range from visual selection", function()
+    local function selection_offsets(lines, keys)
+      local bufnr = vim.api.nvim_get_current_buf()
+      vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+      local offsets
+      conform.formatters.test = {
+        meta = { url = "", description = "" },
+        command = "cat",
+        range_args = function(_, ctx)
+          offsets = { util.get_offsets_from_range(ctx.buf, ctx.range) }
+          return {}
+        end,
+      }
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(keys, true, false, true), "x", false)
+      conform.format({
+        bufnr = bufnr,
+        formatters = { "test" },
+        async = false,
+        dry_run = true,
+        quiet = true,
+      })
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "x", false)
+      return offsets
+    end
+
+    local lines = { "local   a   =   1", "local   b   =   2", "local   c   =   3" }
+
+    it("includes the last byte of a linewise selection", function()
+      assert.are.same({ 0, #table.concat(lines, "\n") }, selection_offsets(lines, "ggVG"))
+    end)
+
+    it("includes the last byte of a single-line selection", function()
+      local start = #lines[1] + 1
+      assert.are.same({ start, start + #lines[2] }, selection_offsets(lines, "ggjV"))
+    end)
   end)
 end)
