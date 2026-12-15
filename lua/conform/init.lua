@@ -839,7 +839,7 @@ M.formatexpr = function(opts)
     return 0
   end
   local end_line = vim.fn.getline(end_lnum)
-  local end_col = end_line:len()
+  local end_col = math.max(end_line:len() - 1, 0)
 
   if vim.v.count == vim.fn.line("$") then
     -- Whole buffer is selected; use buffer formatting
