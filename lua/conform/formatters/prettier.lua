@@ -54,11 +54,12 @@ return {
   },
   command = util.from_node_modules(fs.is_windows and "prettier.cmd" or "prettier"),
   args = function(self, ctx)
-    return eval_parser(self, ctx) or { "--stdin-filepath", "$FILENAME" }
+    -- Always pass the filename: prettier needs it for .prettierignore, overrides and .editorconfig
+    return vim.list_extend({ "--stdin-filepath", "$FILENAME" }, eval_parser(self, ctx) or {})
   end,
   range_args = function(self, ctx)
     local start_offset, end_offset = util.get_offsets_from_range(ctx.buf, ctx.range)
-    local args = eval_parser(self, ctx) or { "--stdin-filepath", "$FILENAME" }
+    local args = vim.list_extend({ "--stdin-filepath", "$FILENAME" }, eval_parser(self, ctx) or {})
     return vim.list_extend(args, { "--range-start=" .. start_offset, "--range-end=" .. end_offset })
   end,
   cwd = cwd,
