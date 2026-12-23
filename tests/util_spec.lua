@@ -14,6 +14,18 @@ describe("util", function()
     vim.o.shellxquote = shellxquote
   end)
 
+  describe("extend_args", function()
+    it("calls args functions every time", function()
+      local args = util.extend_args(function(_, ctx)
+        return { ctx.filename }
+      end, function(_, ctx)
+        return { "--buf", ctx.buf }
+      end)
+      assert.are_same({ "--buf", 1, "a.js" }, args({}, { buf = 1, filename = "a.js" }))
+      assert.are_same({ "--buf", 2, "b.js" }, args({}, { buf = 2, filename = "b.js" }))
+    end)
+  end)
+
   describe("shell_build_argv", function()
     it("builds simple command", function()
       vim.o.shell = "/bin/bash"

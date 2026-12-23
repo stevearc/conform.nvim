@@ -115,32 +115,35 @@ end
 M.extend_args = function(args, extra_args, opts)
   opts = opts or {}
   return function(self, ctx)
-    if type(args) == "function" then
-      args = args(self, ctx)
+    -- Don't assign to args or extra_args, or functions would only run on the first call
+    local base = args
+    if type(base) == "function" then
+      base = base(self, ctx)
     end
-    if type(extra_args) == "function" then
-      extra_args = extra_args(self, ctx)
+    local extra = extra_args
+    if type(extra) == "function" then
+      extra = extra(self, ctx)
     end
-    if type(args) == "string" then
-      if type(extra_args) ~= "string" then
-        extra_args = table.concat(extra_args, " ")
+    if type(base) == "string" then
+      if type(extra) ~= "string" then
+        extra = table.concat(extra, " ")
       end
       if opts.append then
-        return args .. " " .. extra_args
+        return base .. " " .. extra
       else
-        return extra_args .. " " .. args
+        return extra .. " " .. base
       end
     else
-      if type(extra_args) == "string" then
+      if type(extra) == "string" then
         error("extra_args must be a table when args is a table")
       end
       local ret = {}
       if opts.append then
-        vim.list_extend(ret, args or {})
-        vim.list_extend(ret, extra_args or {})
+        vim.list_extend(ret, base or {})
+        vim.list_extend(ret, extra or {})
       else
-        vim.list_extend(ret, extra_args or {})
-        vim.list_extend(ret, args or {})
+        vim.list_extend(ret, extra or {})
+        vim.list_extend(ret, base or {})
       end
       return ret
     end
