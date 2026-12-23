@@ -1,7 +1,7 @@
 ---@type conform.FileFormatterConfig
 return {
   meta = {
-    url = "https://github.com/ziglang/zig",
+    url = "https://codeberg.org/ziglang/zig",
     description = "Reformat Zig source into canonical form.",
   },
   command = "zig",
