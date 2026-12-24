@@ -9,8 +9,9 @@ local function apply_text_edits(text_edits, bufnr, offset_encoding, dry_run, und
     #text_edits == 1
     and text_edits[1].range.start.line == 0
     and text_edits[1].range.start.character == 0
+    -- When the end line is past the last line, the edit replaces the rest of the file. The end
+    -- character does not matter then, and some servers (e.g. nixd) send the largest integer.
     and text_edits[1].range["end"].line >= vim.api.nvim_buf_line_count(bufnr)
-    and text_edits[1].range["end"].character == 0
   then
     local original_lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, true)
     local new_lines = vim.split(text_edits[1].newText, "\r?\n", {})
