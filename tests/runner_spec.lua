@@ -378,6 +378,63 @@ print("a")
       assert.are.same({ "hello" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
     end)
 
+    describe("temp file", function()
+      local dir
+      before_each(function()
+        dir = assert(vim.uv.fs_mkdtemp(".testenv/tmpfileXXXXXX"))
+      end)
+      after_each(function()
+        vim.fn.delete(dir, "rf")
+      end)
+
+      ---Format a file in a separate Neovim that exits right away
+      ---@param script string
+      ---@param opts table
+      ---@return string[] files that are left in the directory
+      local function format_and_exit(script, opts)
+        local file = dir .. "/file.txt"
+        vim.fn.writefile({ "hello" }, file)
+        local lua = string.format(
+          [[
+          local conform = require("conform")
+          conform.formatters.test = { command = "sh", args = { "-c", %q, "sh", "$FILENAME" }, stdin = false }
+          conform.format(vim.tbl_extend("force", { formatters = { "test" }, quiet = true }, %s))
+          assert(#vim.fn.glob(%q, true, true) == 1, "temp file was not created")
+          ]],
+          script,
+          vim.inspect(opts, { newline = " ", indent = "" }),
+          dir .. "/.conform.*"
+        )
+        local script_file = dir .. "/format.lua"
+        vim.fn.writefile(vim.split(lua, "\n"), script_file)
+        local result = vim
+          .system({
+            vim.v.progpath,
+            "--clean",
+            "--headless",
+            "--cmd",
+            "set rtp^=.",
+            file,
+            "-c",
+            "luafile " .. script_file,
+            "-c",
+            "qa!",
+          }, { text = true })
+          :wait(5000)
+        assert.equal("", result.stderr)
+        vim.fn.delete(script_file)
+        return vim.fn.readdir(dir)
+      end
+
+      it("is removed on exit if a child of the timed out formatter is still running", function()
+        assert.are.same({ "file.txt" }, format_and_exit("sleep 1; true", { timeout_ms = 50 }))
+      end)
+
+      it("is removed on exit if an async formatter is still running", function()
+        assert.are.same({ "file.txt" }, format_and_exit("exec sleep 1", { async = true }))
+      end)
+    end)
+
     it("can format async", function()
       run_formatter("hello", "goodbye", { async = true })
       assert.are.same({ "hello" }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
