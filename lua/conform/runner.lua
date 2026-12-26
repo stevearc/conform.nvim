@@ -394,6 +394,14 @@ local function run_formatter(bufnr, formatter, config, ctx, input_lines, opts, c
     table.remove(input_lines)
   end
 
+  ---@type nil|integer
+  local leave_autocmd
+  local exited = false
+  local function remove_temp_file()
+    log.debug("Cleaning up temp file %s", ctx.filename)
+    uv.fs_unlink(ctx.filename)
+    dir_manager.cleanup()
+  end
   if not config.stdin then
     log.debug("Creating temp file %s", ctx.filename)
     dir_manager.ensure_parent(ctx.filename)
@@ -401,9 +409,10 @@ local function run_formatter(bufnr, formatter, config, ctx, input_lines, opts, c
     uv.fs_write(fd, buffer_text)
     uv.fs_close(fd)
     callback = util.wrap_callback(callback, function()
-      log.debug("Cleaning up temp file %s", ctx.filename)
-      uv.fs_unlink(ctx.filename)
-      dir_manager.cleanup()
+      if leave_autocmd then
+        pcall(vim.api.nvim_del_autocmd, leave_autocmd)
+      end
+      remove_temp_file()
     end)
   end
 
@@ -428,6 +437,9 @@ local function run_formatter(bufnr, formatter, config, ctx, input_lines, opts, c
       text = true,
     },
     vim.schedule_wrap(function(result)
+      if exited then
+        return
+      end
       local code = result.code
       local stdout = result.stdout and vim.split(result.stdout, "\r?\n") or {}
       local stderr = result.stderr and vim.split(result.stderr, "\r?\n") or {}
@@ -492,6 +504,21 @@ local function run_formatter(bufnr, formatter, config, ctx, input_lines, opts, c
   pid = job_or_err.pid
   if opts.exclusive then
     vim.b[bufnr].conform_pid = pid
+  end
+  if not config.stdin then
+    -- If Neovim exits before the job is done, the callback may never run
+    leave_autocmd = vim.api.nvim_create_autocmd("VimLeave", {
+      desc = "conform.nvim remove temp file of unfinished formatter",
+      once = true,
+      callback = function()
+        exited = true
+        if not job_or_err:is_closing() then
+          -- Stop the formatter so that it doesn't write the file again
+          job_or_err:kill("sigterm")
+        end
+        remove_temp_file()
+      end,
+    })
   end
 
   return pid
