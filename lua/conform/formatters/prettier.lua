@@ -57,7 +57,7 @@ return {
     return eval_parser(self, ctx) or { "--stdin-filepath", "$FILENAME" }
   end,
   range_args = function(self, ctx)
-    local start_offset, end_offset = util.get_offsets_from_range(ctx.buf, ctx.range)
+    local start_offset, end_offset = util.get_utf16_offsets_from_range(ctx.buf, ctx.range)
     local args = eval_parser(self, ctx) or { "--stdin-filepath", "$FILENAME" }
     return vim.list_extend(args, { "--range-start=" .. start_offset, "--range-end=" .. end_offset })
   end,

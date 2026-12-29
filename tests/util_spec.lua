@@ -69,4 +69,23 @@ describe("util", function()
       assert.are_same({ "/bin/bash", "-c", "(^echo h^e^l^lo)" }, argv)
     end)
   end)
+
+  describe("prettier range_args", function()
+    for _, name in ipairs({ "prettier", "prettierd" }) do
+      it("passes UTF-16 offsets to " .. name, function()
+        -- The first line is 8 UTF-16 code units, or 13 bytes
+        vim.api.nvim_buf_set_lines(0, 0, -1, true, { "// é你😀\0", "b  =  2" })
+        local config = require("conform.formatters." .. name)
+        local args = config.range_args(config, {
+          buf = 0,
+          filename = "test.js",
+          range = { start = { 2, 0 }, ["end"] = { 2, 7 } },
+        })
+        assert.are_same(
+          { "--range-start=9", "--range-end=16" },
+          vim.list_slice(args, #args - 1, #args)
+        )
+      end)
+    end
+  end)
 end)

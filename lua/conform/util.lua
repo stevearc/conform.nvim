@@ -71,6 +71,27 @@ M.get_offsets_from_range = function(bufnr, range)
   return start_offset, end_offset
 end
 
+---Same as get_offsets_from_range, but in UTF-16 code units, which is how JavaScript counts
+---@param bufnr integer
+---@param range conform.Range
+---@return integer start_offset
+---@return integer end_offset
+M.get_utf16_offsets_from_range = function(bufnr, range)
+  local start_offset, end_offset = M.get_offsets_from_range(bufnr, range)
+  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, range["end"][1], false)
+  local text = table.concat(lines, "\n")
+  local function utf16_offset(offset)
+    if vim.fn.has("nvim-0.11") == 1 then
+      return vim.str_utfindex(text, "utf-16", offset, false)
+    end
+    -- Neovim 0.10 returns both UTF-32 and UTF-16 indices.
+    local utfindex = vim.str_utfindex --[[@as fun(s: string, index: integer): integer, integer]]
+    local _, utf16 = utfindex(text, math.max(0, math.min(offset, #text)))
+    return utf16
+  end
+  return utf16_offset(start_offset), utf16_offset(end_offset)
+end
+
 ---@generic T : any
 ---@param tbl T[]
 ---@param start_idx? number
