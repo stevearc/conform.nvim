@@ -36,6 +36,7 @@ return {
     return { "fix", "-" }
   end,
   stdin = true,
+  exit_codes = { 0, 1 }, -- 1 means there are violations it could not fix; stdout is still valid
   cwd = util.root_file({
     ".sqlfluff",
     "pep8.ini",
