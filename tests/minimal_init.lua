@@ -5,7 +5,7 @@ vim.bo.swapfile = false
 require("tests.test_util").reset_editor()
 
 local ts = require("nvim-treesitter")
-ts.install({ "markdown", "markdown_inline", "lua", "typescript", "html" }):wait(30000)
+ts.install({ "markdown", "markdown_inline", "lua", "typescript", "html", "latex" }):wait(30000)
 
 vim.api.nvim_create_user_command("RunTests", function(opts)
   local path = opts.fargs[1] or "tests"
