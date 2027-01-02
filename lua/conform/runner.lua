@@ -407,6 +407,10 @@ local function run_formatter(bufnr, formatter, config, ctx, input_lines, opts, c
     end)
   end
 
+  local spawn_cmd = cmd
+  if vim.fn.has("win32") == 1 then
+    spawn_cmd = M.escape_cmd_args(cmd)
+  end
   log.debug("Run command: %s", cmd)
   if cwd then
     log.debug("Run CWD: %s", cwd)
@@ -420,7 +424,7 @@ local function run_formatter(bufnr, formatter, config, ctx, input_lines, opts, c
   local pid
   local ok, job_or_err = pcall(
     vim.system,
-    cmd,
+    spawn_cmd,
     {
       cwd = cwd,
       env = env,
@@ -759,6 +763,29 @@ M.format_lines_sync = function(bufnr, formatters, timeout_ms, range, input_lines
   end
 
   return final_err, input_lines, all_support_range_formatting
+end
+
+---Escape cmd.exe metacharacters in arguments passed to .cmd/.bat shims on Windows.
+---libuv only quotes arguments containing spaces, tabs, or quotes, so other arguments
+---reach the shim unquoted. Every special character needs three carets because cmd.exe
+---strips one level and the shim's own command line strips another.
+---@param cmd string[]
+---@return string[]
+M.escape_cmd_args = function(cmd)
+  local exe = cmd[1]
+  if not exe or not (exe:lower():match("%.cmd$") or exe:lower():match("%.bat$")) then
+    return cmd
+  end
+  local ret = { exe }
+  for i = 2, #cmd do
+    local arg = cmd[i]
+    if arg == "" or arg:find('[ \t"]') then
+      table.insert(ret, arg)
+    else
+      table.insert(ret, (arg:gsub("([%(%)&^|<>])", "^^^%1")))
+    end
+  end
+  return ret
 end
 
 return M
