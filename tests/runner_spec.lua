@@ -262,6 +262,42 @@ describe("runner", function()
     end)
   end)
 
+  describe("escape_cmd_args", function()
+    it("leaves arguments unchanged for non-.cmd executables", function()
+      local cmd = { "prettier", "--stdin-filepath", "C:/src/app/(public)/page.tsx" }
+      assert.are.same(cmd, runner.escape_cmd_args(cmd))
+    end)
+
+    it("escapes unquoted cmd.exe metacharacters for .cmd and .bat files", function()
+      assert.are.same(
+        {
+          "C:/bin/prettier.cmd",
+          "--stdin-filepath",
+          "C:/src/app/^^^(public^^^)/page.tsx",
+        },
+        runner.escape_cmd_args({
+          "C:/bin/prettier.cmd",
+          "--stdin-filepath",
+          "C:/src/app/(public)/page.tsx",
+        })
+      )
+      assert.are.same(
+        { "C:/bin/tool.BAT", "a^^^&b^^^^c^^^|d^^^<e^^^>f" },
+        runner.escape_cmd_args({ "C:/bin/tool.BAT", "a&b^c|d<e>f" })
+      )
+    end)
+
+    it("leaves arguments that libuv will quote alone", function()
+      local cmd = {
+        "C:/bin/prettier.cmd",
+        "C:/Users/My Name/src/(public)/page.tsx",
+        'with"quote&',
+        "",
+      }
+      assert.are.same(cmd, runner.escape_cmd_args(cmd))
+    end)
+  end)
+
   describe("e2e", function()
     before_each(function()
       conform.formatters.test = {
