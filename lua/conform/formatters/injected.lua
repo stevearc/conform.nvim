@@ -184,6 +184,7 @@ return {
     -- Map of treesitter language to filetype
     lang_to_ft = {
       bash = "sh",
+      latex = "tex",
     },
     -- Map of treesitter language to file extension
     -- A temporary file name with this extension will be generated during formatting
